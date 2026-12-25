@@ -24,7 +24,7 @@ from meural_curator.models import RedditPost, interleave
 from meural_curator.museums import MuseumClient, year_of
 from meural_curator.reddit import RedditClient, best_image_url
 from meural_curator.state import StateStore
-from meural_curator.sync import _try_load_gallery_to_device
+from meural_curator.sync import _gallery_load_order, _try_load_gallery_to_device
 
 
 class FakeMeuralClient(MeuralClient):
@@ -331,6 +331,9 @@ class RedditMeuralTests(unittest.TestCase):
 
     def test_device_gallery_load_bad_request_is_nonfatal(self) -> None:
         self.assertFalse(_try_load_gallery_to_device(FakeBadDeviceLoadMeuralClient(), 7382, 622029))
+
+    def test_main_gallery_is_loaded_last(self) -> None:
+        self.assertEqual(_gallery_load_order(1, [2, 1, 3, 2]), [2, 3, 1])
 
     def test_gcd_issue_source_builds_comic_cover_post(self) -> None:
         session = FakeComicSession()

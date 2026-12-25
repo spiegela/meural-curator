@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 import logging
 import time
 
@@ -98,9 +99,7 @@ def run_sync(config: AppConfig, *, dry_run: bool | None = None) -> int:
             state.mark_failed(post, str(exc))
 
     if not effective_dry_run and uploaded and device_id and config.meural.sync_gallery_to_device:
-        gallery_ids_to_sync = list(
-            dict.fromkeys([gallery_id, *subreddit_playlist_ids.values()])
-        )
+        gallery_ids_to_sync = _gallery_load_order(gallery_id, subreddit_playlist_ids.values())
         loaded_gallery_count = 0
         for gallery_id_to_sync in gallery_ids_to_sync:
             if _try_load_gallery_to_device(meural, device_id, gallery_id_to_sync):
@@ -167,6 +166,11 @@ def _normalize_subreddit(subreddit: str) -> str:
 
 def _normalize_collection(collection: str) -> str:
     return collection.casefold()
+
+
+def _gallery_load_order(main_id: int, playlist_ids: Iterable[int]) -> list[int]:
+    # The canvas switches to each playlist as it is loaded, so the main gallery goes last.
+    return [*dict.fromkeys(i for i in playlist_ids if i != main_id), main_id]
 
 
 def _try_load_gallery_to_device(

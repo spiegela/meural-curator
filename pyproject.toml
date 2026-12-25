@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meural-curator"
-version = "0.2.0"
+version = "0.2.1"
 description = "Curate museum art, comic covers and more into Meural Canvas cloud galleries."
 readme = "README.md"
 requires-python = ">=3.11"
