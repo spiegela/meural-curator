@@ -19,7 +19,7 @@ from meural_curator.config import (
 )
 from meural_curator.images import _matches_orientation
 from meural_curator.meural import MeuralClient
-from meural_curator.metadata import build_metadata
+from meural_curator.metadata import _clip, build_metadata
 from meural_curator.models import RedditPost, interleave
 from meural_curator.museums import MuseumClient, year_of
 from meural_curator.reddit import RedditClient, best_image_url
@@ -255,6 +255,10 @@ class RedditMeuralTests(unittest.TestCase):
         self.assertEqual(metadata.name, "A painting")
         self.assertEqual(metadata.artist_name, "u/artistfan")
         self.assertEqual(metadata.description, "1234 from r/ArtPorn")
+
+    def test_clip_never_splits_a_character(self) -> None:
+        self.assertEqual(_clip("a" * 63 + "–b"), "a" * 63)
+        self.assertEqual(_clip("Chaïm Soutine"), "Chaïm Soutine")
 
     def test_build_metadata_exposes_generic_source_values(self) -> None:
         post = RedditPost(

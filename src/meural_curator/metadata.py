@@ -32,11 +32,16 @@ def build_metadata(post: RedditPost, config: MetadataConfig) -> ArtworkMetadata:
     }
     return ArtworkMetadata(
         name=_format(template("title_template"), values),
-        artist_name=_format(template("artist_template"), values),
+        artist_name=_clip(_format(template("artist_template"), values)),
         description=_format(template("description_template"), values),
-        medium=post.medium or template("medium"),
+        medium=_clip(post.medium or template("medium")),
         year=year_of(post.date) or template("year"),
     )
+
+
+def _clip(text: str) -> str:
+    # The canvas cuts artist and medium at 64 bytes; a cut inside a character breaks every playlist holding the item.
+    return (text or "").encode()[:64].decode(errors="ignore")
 
 
 def _format(template: str, values: dict) -> str:
